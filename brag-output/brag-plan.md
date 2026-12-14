@@ -29,14 +29,22 @@
 ## Sound
 C major, 112 bpm, bright plucky arp; pen scratches under each stroke, pops for cards, click + chime on Copy, closing chime.
 
-## Voice-over version (39s)
-The final `brag.mp4` is the extended cut with narration. Voice: Kokoro TTS (`af_heart`), generated locally. Each scene's timeline was stretched to fit its line (entrances and transitions keep their original speed; only the hold in the middle of each scene slows down), the soundtrack was re-timed to match, and the music ducks under the voice. Some spellings below are written for the voice, e.g. "Ani-Talk", "R-x Check".
+## Recruiter cut (36 s, no narration)
+The current `brag.mp4` is aimed at recruiters and hiring managers: the product story above, then an engineering segment and a "Built by" end card. No voice-over.
 
-| # | Time | Narration |
-|---|------|-----------|
-| 1 | 0.0–4.0s | Two people. One whiteboard. Drawing at the same time. |
-| 2 | 4.0–11.2s | Meet Drawify: an open source, hand-drawn style whiteboard, built for real-time collaboration. |
-| 3 | 11.2–17.2s | Create a room, give it a name, and you're in. Or join an existing room with just its name. |
-| 4 | 17.2–25.9s | Every rectangle, circle and pencil stroke is sent over WebSockets, so everyone in the room sees it instantly, on their own screen. |
-| 5 | 25.9–32.8s | When you're ready, copy the room link and share it. Anyone who opens it joins the same canvas, live. |
-| 6 | 32.8–39.0s | Drawify. Sketch it together. It's free and open source on GitHub. |
+| Time | Segment |
+|------|---------|
+| 0–18.4 s | Product cut (scenes above) |
+| 18.4–30.0 s | **Under the hood**: architecture (Next.js client → HTTP API / WebSocket server → Write-behind queue / Room fan-out → Prisma / PostgreSQL) → **Why it's built this way** (3 decisions) → **Stack** |
+| 30.0–32.4 s | Product outro |
+| 32.4–end | **Built by Monish Puttu**: Software engineer · full-stack, AI & ML systems · this project shows Real-time systems, WebSockets, Monorepo architecture, Cloud deployment · github.com/monishputtu · monishputtu.com |
+
+Engineering decisions shown:
+1. **Split real-time from REST** — A dedicated WebSocket server only fans out strokes; the Express API owns auth and rooms. Each scales on its own.
+2. **Broadcast first, persist after** — Strokes reach every peer instantly; a background queue writes them to Postgres, so nobody waits on the database.
+3. **Monorepo with shared packages** — Turborepo apps share one Prisma client, types and configs. Change the schema once, everything follows.
+
+Stack: Turborepo, Next.js, TypeScript, Express, WebSockets (ws), JWT, Prisma, PostgreSQL, Docker, AWS EC2
+Metrics: none (no measured numbers to show)
+
+Sources for re-rendering are in `brag-output/src/` (composition, `tech.config.js`, `audio.json`); rebuild with the `project-showcase` skill's `recruiter_cut.py`.
